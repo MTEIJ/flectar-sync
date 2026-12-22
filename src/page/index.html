@@ -21,8 +21,8 @@
   --text: #17203a;
   --quiet: #515b75;
   --tint: #d3dcec;
-  --ink: #284a8f;
-  --mark: #b8381f;
+  --ink: #a9bbdc;
+  --focus: #284a8f;
   --shade: rgb(23 32 58 / .3);
 }
 @media (prefers-color-scheme: dark) {
@@ -32,8 +32,8 @@
     --text: #e8ebf2;
     --quiet: #a3adc4;
     --tint: #16234a;
-    --ink: #5d80cf;
-    --mark: #f08a6c;
+    --ink: #2b3f75;
+    --focus: #8fabe8;
     --shade: rgb(0 0 0 / .6);
   }
 }
@@ -44,7 +44,7 @@ body {
   font: 400 1.125rem/1.55 Legible, system-ui, sans-serif;
 }
 a { color: inherit; text-underline-offset: .2em; }
-a:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
+a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 /* The flap: the inside of an envelope, printed so nobody reads through it. */
 .fold { filter: drop-shadow(0 6px 10px var(--shade)); }
@@ -54,14 +54,12 @@ a:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
   overflow: hidden;
   display: grid;
   align-items: center;
-  min-height: min(82svh, 50rem);
-  padding: clamp(6.5rem, 15vh, 9rem) clamp(1rem, 7vw, 7rem) calc(var(--point) + 3rem);
+  min-height: min(68svh, 40rem);
+  padding: clamp(3rem, 9vh, 6rem) clamp(1rem, 7vw, 7rem) calc(var(--point) + 3rem);
   background: var(--tint);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--point)), 50% 100%, 0 calc(100% - var(--point)));
 }
-.print { position: absolute; inset: -4rem; width: calc(100% + 8rem); height: calc(100% + 8rem); color: var(--ink); }
-.over { animation: settle 2.6s cubic-bezier(.16, .8, .3, 1) both; }
-@keyframes settle { from { transform: translate(-3.5rem, 1.75rem); } }
+.print { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--ink); }
 
 /* The window: the one place where something can be read. */
 .window {
@@ -81,16 +79,6 @@ h1 {
 }
 .window p { margin-top: 1.1rem; font-size: clamp(1.15rem, 2.4vw, 1.5rem); line-height: 1.35; }
 .window b { font-weight: 650; overflow-wrap: anywhere; }
-.postmark {
-  position: absolute;
-  top: 1rem;
-  right: clamp(-1rem, 4vw, 5rem);
-  width: clamp(12rem, 25vw, 19rem);
-  color: var(--mark);
-  transform: rotate(-9deg);
-}
-.postmark text { font: 700 11.5px Legible, system-ui, sans-serif; letter-spacing: .06em; fill: currentColor; }
-.postmark .big { font-size: 19px; letter-spacing: 0; }
 
 /* The letter underneath. */
 main {
@@ -117,7 +105,6 @@ footer { grid-column: 1 / -1; color: var(--quiet); font-size: 1rem; }
   main { grid-template-columns: minmax(0, 1fr); }
   dl div { grid-template-columns: 6.5rem minmax(0, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { .over { animation: none; } }
 </style>
 </head>
 <body>
@@ -125,30 +112,16 @@ footer { grid-column: 1 / -1; color: var(--quiet); font-size: 1rem; }
   <div class="flap">
     <svg class="print" aria-hidden="true">
       <defs>
-        <pattern id="wave" width="28" height="9" patternUnits="userSpaceOnUse">
-          <path d="M-7 4.5q7-7 14 0t14 0 14 0" fill="none" stroke="currentColor" stroke-width="1.5"/>
-        </pattern>
-        <pattern id="cross" width="28" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(7)">
-          <path d="M-7 4.5q7-7 14 0t14 0 14 0" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <pattern id="wave" width="40" height="12" patternUnits="userSpaceOnUse">
+          <path d="M-10 6q10-8 20 0t20 0 20 0" fill="none" stroke="currentColor" stroke-width="1.5"/>
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill="url(#wave)"/>
-      <rect class="over" x="-10%" y="-10%" width="120%" height="120%" fill="url(#cross)"/>
     </svg>
     <div class="window">
       <h1>To your other devices</h1>
       <p>care of <b>{host}</b>,<br>who can’t open this</p>
     </div>
-    <svg class="postmark" viewBox="0 0 230 110" aria-hidden="true">
-      <path id="ring" d="M55 55m-36 0a36 36 0 1 1 72 0a36 36 0 1 1-72 0" fill="none"/>
-      <g fill="none" stroke="currentColor" stroke-width="2.5">
-        <circle cx="55" cy="55" r="50" fill="var(--tint)"/>
-        <circle cx="55" cy="55" r="31" stroke-width="1.5"/>
-        <path d="M110 27q14-9 28 0t28 0 28 0 28 0M110 45q14-9 28 0t28 0 28 0 28 0M110 63q14-9 28 0t28 0 28 0 28 0M110 81q14-9 28 0t28 0 28 0 28 0"/>
-      </g>
-      <text><textPath href="#ring" textLength="216">SEALED BY THE SENDER • </textPath></text>
-      <text class="big" x="55" y="61" text-anchor="middle">sync</text>
-    </svg>
   </div>
 </header>
 <main>
@@ -163,8 +136,8 @@ footer { grid-column: 1 / -1; color: var(--quiet); font-size: 1rem; }
       <div><dt>Arrived</dt><dd>14:32</dd></div>
       <div><dt>From</dt><dd>one of 3 devices</dd></div>
       <div><dt>Size</dt><dd>1.2 KB</dd></div>
-      <div><dt>What it is</dt><dd class="sealed short"><span class="unseen">Hidden from the server</span><svg aria-hidden="true"><rect width="100%" height="100%" fill="url(#wave)"/><rect width="100%" height="100%" fill="url(#cross)"/></svg></dd></div>
-      <div><dt>What it says</dt><dd class="sealed"><span class="unseen">Hidden from the server</span><svg aria-hidden="true"><rect width="100%" height="100%" fill="url(#wave)"/><rect width="100%" height="100%" fill="url(#cross)"/></svg></dd></div>
+      <div><dt>What it is</dt><dd class="sealed short"><span class="unseen">Hidden from the server</span><svg aria-hidden="true"><rect width="100%" height="100%" fill="url(#wave)"/></svg></dd></div>
+      <div><dt>What it says</dt><dd class="sealed"><span class="unseen">Hidden from the server</span><svg aria-hidden="true"><rect width="100%" height="100%" fill="url(#wave)"/></svg></dd></div>
       <div><dt>The key</dt><dd>not here</dd></div>
     </dl>
   </section>
