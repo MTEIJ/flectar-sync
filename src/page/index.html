@@ -43,7 +43,7 @@ body {
   color: var(--text);
   font: 400 1.125rem/1.55 Legible, system-ui, sans-serif;
 }
-a { color: inherit; text-underline-offset: .2em; }
+a { color: inherit; white-space: nowrap; text-underline-offset: .2em; }
 a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 /* The flap: the inside of an envelope, printed so nobody reads through it. */
@@ -64,20 +64,22 @@ a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 /* The window: the one place where something can be read. */
 .window {
   position: relative;
-  width: min(41rem, 100%);
+  width: fit-content;
+  max-width: 100%;
   padding: clamp(1.5rem, 4vw, 2.75rem);
   border-radius: 1.5rem;
   background: var(--sheet);
   box-shadow: inset 0 3px 9px var(--shade), 0 0 0 1px var(--ink);
 }
 h1 {
-  font-size: clamp(2.4rem, 7.2vw, 4.75rem);
+  font-size: clamp(1.4rem, 6.9vw, 4.25rem);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -.035em;
   text-wrap: balance;
 }
-.window p { margin-top: 1.1rem; font-size: clamp(1.15rem, 2.4vw, 1.5rem); line-height: 1.35; }
+.window p { margin-top: 1.1rem; font-size: clamp(1.15rem, 2.4vw, 1.5rem); line-height: 1.35; text-wrap: balance; }
+.window span { display: inline-block; }
 .window b { font-weight: 650; overflow-wrap: anywhere; }
 
 /* The letter underneath. */
@@ -88,20 +90,19 @@ main {
   padding: clamp(3rem, 7vw, 5.5rem) clamp(1rem, 7vw, 7rem);
   max-width: 88rem;
 }
-h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 650; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
-main p { max-width: 34em; margin-top: 1rem; color: var(--quiet); }
+h2 { font-size: clamp(1.25rem, 5.6vw, 1.6rem); font-weight: 650; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+main p { max-width: 34em; margin-top: 1rem; color: var(--quiet); text-wrap: pretty; }
 dl { font-size: 1.125rem; }
 dl div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); align-items: center; gap: 1rem; min-height: 3.4rem; border-bottom: 1px solid color-mix(in srgb, var(--quiet) 35%, transparent); }
 dt { color: var(--quiet); }
 dd { font-weight: 600; font-variant-numeric: tabular-nums; }
 .sealed { position: relative; height: 1.9rem; border-radius: .3rem; overflow: hidden; background: var(--tint); color: var(--ink); }
 .sealed.short { width: 55%; }
-.sealed.mid { width: 78%; }
 .sealed svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .unseen { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
 footer { grid-column: 1 / -1; color: var(--quiet); font-size: 1rem; }
 
-@media (max-width: 48rem) {
+@media (max-width: 60rem) {
   main { grid-template-columns: minmax(0, 1fr); }
   dl div { grid-template-columns: 6.5rem minmax(0, 1fr); }
 }
@@ -120,14 +121,14 @@ footer { grid-column: 1 / -1; color: var(--quiet); font-size: 1rem; }
     </svg>
     <div class="window">
       <h1>To your other devices</h1>
-      <p>care of <b>{host}</b>,<br>who can’t open this</p>
+      <p>care of <b>{host}</b>, <span>who can’t open this</span></p>
     </div>
   </div>
 </header>
 <main>
   <section>
-    <h2>It carries the mail and never reads it</h2>
-    <p>This is a sync server for <a href="https://github.com/flectar/flectar-mail">Flectar Mail</a>. Your devices encrypt everything before it leaves them, and only your devices hold the keys. The server keeps the sealed copies and hands them on.</p>
+    <h2>Carries the mail, never reads it</h2>
+    <p>This is a sync server for <a href="https://github.com/flectar/flectar-mail">Flectar Mail</a>. Your devices encrypt everything before it leaves them, and only your devices hold the keys. The server keeps the sealed copies and hands&nbsp;them&nbsp;on.</p>
     <p>It does know when your devices connect, from which address, and how much they send.</p>
   </section>
   <section>
