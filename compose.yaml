@@ -1,0 +1,28 @@
+services:
+  flectar-sync:
+    image: ghcr.io/mteij/flectar-sync:latest
+    container_name: flectar-sync
+    restart: unless-stopped
+    # Long enough for requests in progress to finish.
+    stop_grace_period: 20s
+    environment:
+      TZ: Europe/Amsterdam
+      # The address devices use, exactly: logins are bound to it.
+      FLECTAR_MAIL_SYNC_PUBLIC_URL: ${PUBLIC_URL:-http://127.0.0.1:8480}
+      # Who may say what address a request came from: your reverse proxy.
+      FLECTAR_MAIL_SYNC_TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      # A private server needs one group; 0 lets anyone create theirs.
+      FLECTAR_MAIL_SYNC_MAX_GROUPS: ${MAX_GROUPS:-1}
+    ports:
+      - 127.0.0.1:8480:8080
+    volumes:
+      - data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 128
+
+volumes:
+  data:
