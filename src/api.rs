@@ -7,6 +7,7 @@ use crate::error::{Error, Result};
 use crate::files::{Direction, Files};
 use crate::hub::{Counted, News, SESSION_LIFETIME, Session, Sessions};
 use crate::limit::{Client, Limiter, Network, PerAddress, client_address, lock};
+use crate::page::{self, Page};
 use crate::pairing::Pairing;
 use crate::store::{self, Effect, Id};
 use crate::util;
@@ -204,7 +205,7 @@ impl App {
 
 type Shared = State<Arc<App>>;
 
-pub fn router(app: Arc<App>) -> Router {
+pub fn router(app: Arc<App>, page: Page) -> Router {
     let group = Router::new()
         .route("/commit", post(commit))
         .route("/changes", get(changes))
@@ -216,6 +217,8 @@ pub fn router(app: Arc<App>) -> Router {
         .route("/files/{id}", get(file_link).delete(delete_file))
         .route("/files/{id}/complete", post(complete_file));
     Router::new()
+        .route("/", get(page::page).with_state(page))
+        .route("/font.woff2", get(page::font))
         .route("/healthz", get(healthz))
         .route("/v1/info", get(info))
         .route("/v1/groups", post(create_group))
@@ -245,7 +248,8 @@ pub fn router(app: Arc<App>) -> Router {
         .with_state(app)
 }
 
-/// What every request gets: a client address, a deadline and safe headers.
+/// What every request gets: a client address, a deadline and safe headers,
+/// unless its answer has its own.
 async fn around(State(app): Shared, mut request: Request, next: Next) -> Response {
     let peer = request
         .extensions()
@@ -279,7 +283,9 @@ async fn around(State(app): Shared, mut request: Request, next: Next) -> Respons
             "default-src 'none'; frame-ancestors 'none'",
         ),
     ] {
-        headers.insert(name, HeaderValue::from_static(value));
+        headers
+            .entry(name)
+            .or_insert(HeaderValue::from_static(value));
     }
     response
 }

@@ -654,6 +654,16 @@ async fn odd_requests_get_plain_answers() {
         missing.json::<Value>().await.unwrap()["error"]["code"],
         "not_found"
     );
+    let page = client.get(base).send().await.unwrap();
+    assert_eq!(page.headers()["content-type"], "text/html; charset=utf-8");
+    let policy = page.headers()["content-security-policy"].to_str().unwrap();
+    assert!(policy.starts_with("default-src 'none'; style-src 'sha256-"));
+    let font = client
+        .get(format!("{base}/font.woff2"))
+        .send()
+        .await
+        .unwrap();
+    assert!(font.status().is_success());
     let method = client
         .delete(format!("{base}/v1/info"))
         .send()

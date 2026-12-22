@@ -82,4 +82,5 @@ The tests about payments fail, for there are none.
 
 ## Licence
 
-[Apache-2.0](LICENSE)
+[Apache-2.0](LICENSE). The page's font, Atkinson Hyperlegible Next, is under the
+[SIL Open Font License](src/page/OFL.txt).

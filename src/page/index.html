@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>{host}</title>
+<meta name="description" content="A sync server for Flectar Mail that can't read what it carries.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23284a8f'/%3E%3Cpath d='M0 9q4-5 8 0t8 0 8 0 8 0M0 25q4-5 8 0t8 0 8 0 8 0' fill='none' stroke='%23a9bce6' stroke-width='2'/%3E%3Crect x='5' y='12' width='22' height='9' rx='2' fill='%23f3f5f6'/%3E%3C/svg%3E">
+<style>
+@font-face {
+  font-family: Legible;
+  src: url(/font.woff2) format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  --paper: #e6eaed;
+  --sheet: #f7f8f8;
+  --text: #17203a;
+  --quiet: #515b75;
+  --tint: #d3dcec;
+  --ink: #284a8f;
+  --mark: #b8381f;
+  --shade: rgb(23 32 58 / .3);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #10141f;
+    --sheet: #1a2030;
+    --text: #e8ebf2;
+    --quiet: #a3adc4;
+    --tint: #16234a;
+    --ink: #5d80cf;
+    --mark: #f08a6c;
+    --shade: rgb(0 0 0 / .6);
+  }
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--text);
+  font: 400 1.125rem/1.55 Legible, system-ui, sans-serif;
+}
+a { color: inherit; text-underline-offset: .2em; }
+a:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
+
+/* The flap: the inside of an envelope, printed so nobody reads through it. */
+.fold { filter: drop-shadow(0 6px 10px var(--shade)); }
+.flap {
+  --point: clamp(2.5rem, 9vw, 8rem);
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  min-height: min(82svh, 50rem);
+  padding: clamp(6.5rem, 15vh, 9rem) clamp(1rem, 7vw, 7rem) calc(var(--point) + 3rem);
+  background: var(--tint);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--point)), 50% 100%, 0 calc(100% - var(--point)));
+}
+.print { position: absolute; inset: -4rem; width: calc(100% + 8rem); height: calc(100% + 8rem); color: var(--ink); }
+.over { animation: settle 2.6s cubic-bezier(.16, .8, .3, 1) both; }
+@keyframes settle { from { transform: translate(-3.5rem, 1.75rem); } }
+
+/* The window: the one place where something can be read. */
+.window {
+  position: relative;
+  width: min(41rem, 100%);
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  border-radius: 1.5rem;
+  background: var(--sheet);
+  box-shadow: inset 0 3px 9px var(--shade), 0 0 0 1px var(--ink);
+}
+h1 {
+  font-size: clamp(2.4rem, 7.2vw, 4.75rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.window p { margin-top: 1.1rem; font-size: clamp(1.15rem, 2.4vw, 1.5rem); line-height: 1.35; }
+.window b { font-weight: 650; overflow-wrap: anywhere; }
+.postmark {
+  position: absolute;
+  top: 1rem;
+  right: clamp(-1rem, 4vw, 5rem);
+  width: clamp(12rem, 25vw, 19rem);
+  color: var(--mark);
+  transform: rotate(-9deg);
+}
+.postmark text { font: 700 11.5px Legible, system-ui, sans-serif; letter-spacing: .06em; fill: currentColor; }
+.postmark .big { font-size: 19px; letter-spacing: 0; }
+
+/* The letter underneath. */
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 3rem clamp(2rem, 7vw, 6rem);
+  padding: clamp(3rem, 7vw, 5.5rem) clamp(1rem, 7vw, 7rem);
+  max-width: 88rem;
+}
+h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 650; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+main p { max-width: 34em; margin-top: 1rem; color: var(--quiet); }
+dl { font-size: 1.125rem; }
+dl div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); align-items: center; gap: 1rem; min-height: 3.4rem; border-bottom: 1px solid color-mix(in srgb, var(--quiet) 35%, transparent); }
+dt { color: var(--quiet); }
+dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+.sealed { position: relative; height: 1.9rem; border-radius: .3rem; overflow: hidden; background: var(--tint); color: var(--ink); }
+.sealed.short { width: 55%; }
+.sealed.mid { width: 78%; }
+.sealed svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.unseen { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+footer { grid-column: 1 / -1; color: var(--quiet); font-size: 1rem; }
+
+@media (max-width: 48rem) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  dl div { grid-template-columns: 6.5rem minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .over { animation: none; } }
+</style>
+</head>
+<body>
+<header class="fold">
+  <div class="flap">
+    <svg class="print" aria-hidden="true">
+      <defs>
+        <pattern id="wave" width="28" height="9" patternUnits="userSpaceOnUse">
+          <path d="M-7 4.5q7-7 14 0t14 0 14 0" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        </pattern>
+        <pattern id="cross" width="28" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(7)">
+          <path d="M-7 4.5q7-7 14 0t14 0 14 0" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#wave)"/>
+      <rect class="over" x="-10%" y="-10%" width="120%" height="120%" fill="url(#cross)"/>
+    </svg>
+    <div class="window">
+      <h1>To your other devices</h1>
+      <p>care of <b>{host}</b>,<br>who can’t open this</p>
+    </div>
+    <svg class="postmark" viewBox="0 0 230 110" aria-hidden="true">
+      <path id="ring" d="M55 55m-36 0a36 36 0 1 1 72 0a36 36 0 1 1-72 0" fill="none"/>
+      <g fill="none" stroke="currentColor" stroke-width="2.5">
+        <circle cx="55" cy="55" r="50" fill="var(--tint)"/>
+        <circle cx="55" cy="55" r="31" stroke-width="1.5"/>
+        <path d="M110 27q14-9 28 0t28 0 28 0 28 0M110 45q14-9 28 0t28 0 28 0 28 0M110 63q14-9 28 0t28 0 28 0 28 0M110 81q14-9 28 0t28 0 28 0 28 0"/>
+      </g>
+      <text><textPath href="#ring" textLength="216">SEALED BY THE SENDER • </textPath></text>
+      <text class="big" x="55" y="61" text-anchor="middle">sync</text>
+    </svg>
+  </div>
+</header>
+<main>
+  <section>
+    <h2>It carries the mail and never reads it</h2>
+    <p>This is a sync server for <a href="https://github.com/flectar/flectar-mail">Flectar Mail</a>. Your devices encrypt everything before it leaves them, and only your devices hold the keys. The server keeps the sealed copies and hands them on.</p>
+    <p>It does know when your devices connect, from which address, and how much they send.</p>
+  </section>
+  <section>
+    <h2>One delivery, as seen from here</h2>
+    <dl>
+      <div><dt>Arrived</dt><dd>14:32</dd></div>
+      <div><dt>From</dt><dd>one of 3 devices</dd></div>
+      <div><dt>Size</dt><dd>1.2 KB</dd></div>
+      <div><dt>What it is</dt><dd class="sealed short"><span class="unseen">Hidden from the server</span><svg aria-hidden="true"><rect width="100%" height="100%" fill="url(#wave)"/><rect width="100%" height="100%" fill="url(#cross)"/></svg></dd></div>
+      <div><dt>What it says</dt><dd class="sealed"><span class="unseen">Hidden from the server</span><svg aria-hidden="true"><rect width="100%" height="100%" fill="url(#wave)"/><rect width="100%" height="100%" fill="url(#cross)"/></svg></dd></div>
+      <div><dt>The key</dt><dd>not here</dd></div>
+    </dl>
+  </section>
+  <footer>An independent server, not made or endorsed by Flectar. <a href="https://github.com/MTEIJ/flectar-sync">Source code</a></footer>
+</main>
+</body>
+</html>

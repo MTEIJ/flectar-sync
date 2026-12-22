@@ -12,6 +12,7 @@ pub mod files;
 pub mod hub;
 pub mod limit;
 pub mod net;
+pub mod page;
 pub mod pairing;
 pub mod store;
 pub mod sweep;
@@ -39,7 +40,8 @@ pub async fn run(
     let app = api::App::new(config, db, files, max_streams, shutdown.clone())?;
     let app = Arc::new(app);
     let sweeper = tokio::spawn(sweep::run(Arc::clone(&app)));
-    let router = api::router(Arc::clone(&app));
+    let page = page::Page::new(&app.config.public_url)?;
+    let router = api::router(Arc::clone(&app), page);
     net::serve(listener, router, max_connections, shutdown).await;
     let _ = sweeper.await;
     app.db.close().await;
